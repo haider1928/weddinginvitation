@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Admin · Umar &amp; Aqsa</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#2a050f;color:#f7ecd4;font:16px/1.5 system-ui,sans-serif;padding:18px}h1{font:600 14px system-ui;letter-spacing:.2em;text-transform:uppercase;color:#ecd08a;margin:0 0 14px}
+input,button{font:inherit;padding:12px;border-radius:8px;border:1px solid #c9a24a;background:#fff;color:#2a050f}button{background:#c9a24a;font-weight:600;cursor:pointer}button.o{background:none;color:#ecd08a}
+.g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}.c{padding:14px;border:1px solid #c9a24a66;border-radius:12px;background:#ffffff0d;font-size:13px}.c b{display:block;font-size:30px;color:#ecd08a}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}th,td{padding:10px 8px;border-bottom:1px solid #ffffff22;text-align:left;white-space:nowrap}th{color:#ecd08a;font-size:11px;letter-spacing:.1em;text-transform:uppercase}.w{overflow-x:auto}a{color:#ecd08a}.y{color:#7ee0b8;font-weight:600}.n{opacity:.6}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}</style></head><body>
+<h1>Wedding invitation · admin</h1>
+<form id="lg" onsubmit="return false"><input id="pw" type="password" placeholder="Admin password" autocomplete="current-password"> <button id="go">Open</button><p id="er"></p></form>
+<div id="app" hidden>
+<div class="g"><div class="c"><b id="s1">0</b>Sent to (you set this)</div><div class="c"><b id="s2">0</b>Opened the card</div><div class="c"><b id="s3">0</b>Accepted (coming)</div><div class="c"><b id="s4">0</b>Shared location</div></div>
+<div class="bar">Sent to: <input id="sn" type="number" min="0" style="width:100px"> <button id="sv">Save</button> <button class="o" id="rf">Refresh</button> <button class="o" id="cv">Download CSV</button> <button class="o" id="so">Sign out</button></div>
+<div class="w"><table><thead><tr><th>View #</th><th>Name</th><th>Accepted at</th><th>Status</th><th>Google Maps</th><th>Opens</th><th>First opened</th><th>Last seen</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<script>
+var $=function(i){return document.getElementById(i)},pw=sessionStorage.getItem('apw')||'',G=[];
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ord(n){var s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
+function dt(x){return x?new Date(x).toLocaleString('en-GB',{timeZone:'Asia/Karachi',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—'}
+function load(){fetch('/api/admin',{headers:{Authorization:'Bearer '+pw}}).then(function(r){if(r.status==401)throw 0;return r.json()}).then(function(d){
+ sessionStorage.setItem('apw',pw);$('lg').hidden=true;$('app').hidden=false;G=d.guests;
+ $('s1').textContent=d.sent;$('sn').value=d.sent;$('s2').textContent=G.length;$('s3').textContent=G.filter(function(x){return x.rsvp}).length;$('s4').textContent=G.filter(function(x){return x.maps_url}).length;
+ $('tb').innerHTML=G.map(function(x){return '<tr><td><b>'+ord(x.seq)+'</b> viewer</td><td>'+esc(x.name||'—')+'</td><td>'+dt(x.rsvp_at)+'</td><td class="'+(x.rsvp?'y':'n')+'">'+(x.rsvp?'Accepted':'Opened only')+'</td><td>'+(x.maps_url?'<a target="_blank" rel="noopener" href="'+esc(x.maps_url)+'">Open map</a>':'—')+'</td><td>'+x.opens+'</td><td>'+dt(x.first_seen)+'</td><td>'+dt(x.last_seen)+'</td></tr>'}).join('')}).catch(function(){$('er').textContent='Wrong password or server problem.'})}
+$('go').onclick=function(){pw=$('pw').value;load()};$('rf').onclick=load;
+$('so').onclick=function(){sessionStorage.removeItem('apw');location.reload()};
+$('sv').onclick=function(){fetch('/api/admin',{method:'POST',headers:{Authorization:'Bearer '+pw,'Content-Type':'application/json'},body:JSON.stringify({sent:$('sn').value})}).then(load)};
+$('cv').onclick=function(){var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'},rows=[['view_number','name','accepted_at','status','google_maps','opens','first_opened','last_seen']].concat(G.map(function(x){return[x.seq,x.name,x.rsvp_at,x.rsvp?'accepted':'opened',x.maps_url,x.opens,x.first_seen,x.last_seen]}));
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(function(r){return r.map(q).join(',')}).join('\n')],{type:'text/csv'}));a.download='guests.csv';a.click()};
+if(pw)load();
+</script></body></html>
