@@ -1,6 +1,6 @@
 # Umar & Aqsa wedding invitation (Cloudflare Worker + Supabase)
 
-Supabase project `umar-aqsa-wedding` is already created and its tables are in place (schema is also in `supabase/schema.sql`).
+Supabase project `umar-aqsa-wedding` is already created and its tables and dua counters are in place (schema is also in `supabase/schema.sql`).
 
 ## Deploy (about 5 minutes)
 1. **GitHub**: create a new private repo and upload everything in this folder (Add file > Upload files).
